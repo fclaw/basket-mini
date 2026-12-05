@@ -38,10 +38,9 @@ data Config = Config
   { configDBConnString           :: !Text
   , configApiPort                :: !Int
   , configConnInfo               :: !ConnectInfo
-  , configTelegramBotToken       :: !Text
-  , configTelegramChannelId      :: !Text
-  , configSideCarUrl             :: !Text
-  , configStorageRoot            :: !FilePath
+  , configFetchProxyUrl          :: !Text
+  , configDadataKey              :: !Text
+  , configDadataSecretKey        :: !Text
   } deriving (Generic, ToJSON)
 
 type EnvMap = Map.Map Text Text
@@ -85,17 +84,15 @@ loadConfig = do
   let dbPort = lookupWithDefault env "POSTGRES_PORT" "5432"
   let dbUser = lookupWithDefault env "POSTGRES_USER" "youruser"
   let dbPass = lookupWithDefault env "POSTGRES_PASSWORD" "yourpass"
-  let dbName = lookupWithDefault env "POSTGRES_DB" "scampolo_db"
+  let dbName = lookupWithDefault env "POSTGRES_DB" "basket-min"
   let apiPortStr = lookupWithDefault env "API_INTERNAL_PORT" "8082"
 
-  let configTelegramBotToken  = lookupWithDefault env "TELEGRAM_BOT_TOKEN" ".."
-  let configTelegramChannelId = lookupWithDefault env "TELEGRAM_CHANNEL_ID" ".."
+  let configFetchProxyUrl = lookupWithDefault env "FETCH_PROXY_URL" "http://fetch-proxy:8080"
+  let configDadataKey = lookupWithDefault env "DADATA_KEY" ""
+  let configDadataSecretKey = lookupWithDefault env "DADATA_SECRET_KEY" ""
+  -- 3. Convert the API port to an Int, with a fallback
+  let configApiPort = fromMaybe 8082 (readMaybe (T.unpack apiPortStr) :: Maybe Int)
 
-  let configSideCarUrl = lookupWithDefault env "SIDE_CAR_URL" ".."
-  let configStorageRoot = T.unpack (lookupWithDefault env "STORAGE_ROOT" "/data/images")
-
- -- 3. Parse the port number
-  let configApiPort = fromMaybe 8080 (readMaybe $ unpack apiPortStr)
 
   -- 4. Construct the database connection string
   let configDBConnString =

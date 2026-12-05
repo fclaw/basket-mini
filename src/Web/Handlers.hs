@@ -16,8 +16,9 @@ import Data.Maybe (fromMaybe)
 import Data.Functor ((<&>))
 
 
+import Location (Location(..), ResolvedLocation(..), resolveUserLocation)
 import App (AppM, _appDBPool) -- Your custom monad
-import Web.API (Routes(..)) -- Import the Routes data type
+import Web.API (Routes(..), mkApiError) -- Import the Routes data type
 
 
 -- This is the implementation of our server.
@@ -25,6 +26,16 @@ import Web.API (Routes(..)) -- Import the Routes data type
 apiHandlers :: Routes (AsServerT AppM)
 apiHandlers = 
   Routes 
-  { 
-    getTest = pure "Hello, World!"
+  {
+    -- Handler for POST /user/location
+    setLocation = \loc -> do
+      eResolved <- resolveUserLocation loc
+      case eResolved of
+        Left errMsg -> do
+          $(logTM) WarningS $ logStr ("setLocation failed: " <> errMsg)
+          pure $ mkApiError errMsg
+        Right resolved -> do
+          -- TODO: Upsert user record into PostgreSQL using _appDBPool
+          -- upsertUserLocation pool (locationUserId loc) resolved
+          fmap Right $ $(logTM) InfoS $ logStr ("Resolved location for user: " <> show (locationUserId loc))
   }

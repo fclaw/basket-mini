@@ -154,10 +154,9 @@ main = do
          { _appDBPool               = pool
          , _appLogEnv               = logEnv 
          , _configHttpManager       = tlsManager
-         , _configTelegramBotToken  = configTelegramBotToken 
-         , _configTelegramChannelId = configTelegramChannelId
-         , _configSideCarUrl        = configSideCarUrl
-         , _configStorageRoot       = configStorageRoot
+         , _configFetchProxyUrl     = configFetchProxyUrl
+         , _configDadataKey         = configDadataKey
+         , _configDadataSecretKey   = configDadataSecretKey
          }
 
     let state = State 0

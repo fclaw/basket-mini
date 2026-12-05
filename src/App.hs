@@ -82,10 +82,9 @@ data Config = Config
   { _appDBPool               :: Pool
   , _appLogEnv               :: LogEnv
   , _configHttpManager       :: Manager
-  , _configTelegramBotToken  :: !Text
-  , _configTelegramChannelId :: !Text
-  , _configSideCarUrl        :: !Text
-  , _configStorageRoot       :: !FilePath
+  , _configFetchProxyUrl     :: !Text
+  , _configDadataKey         :: !Text
+  , _configDadataSecretKey   :: !Text
   }
 
 makeLenses ''Config
