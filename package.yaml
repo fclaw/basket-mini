@@ -1,0 +1,127 @@
+name:                basket-min-server
+version:             0.1.0.0
+# ... other fields ...
+
+dependencies:
+  - base >= 4.18 && < 5
+
+library:
+  source-dirs: src
+  exposed-modules:
+    - Config
+    - Web.API
+    - Web.Handlers
+    - App
+    - Concurrency
+    - Http
+    - DB
+    - TH.Record
+  dependencies:
+    # This list should already be complete
+    - aeson
+    - async
+    - async-extra
+    - bytestring
+    - containers
+    - hasql
+    - hasql-pool
+    - hasql-th
+    - hasql-transaction
+    - http-api-data
+    - katip
+    - mtl
+    - lens
+    - profunctors
+    - servant
+    - servant-server
+    - stm
+    - template-haskell
+    - text
+    - transformers
+    - wai
+    - warp
+    - wreq
+    - unix
+    - http-client
+    - http-client-tls 
+    - exceptions
+    - http-types
+    - time
+    - random
+    - vector
+    - monad-time
+    - unordered-containers
+    - directory
+    - filepath
+    - lifted-async
+    - monad-control
+    - transformers-base
+    - uuid
+    - lifted-base
+    - base16-bytestring
+    - memory
+    - aeson-pretty
+    - postgresql-simple
+    - unliftio
+    - yaml
+    - scientific
+    - network
+    - tls
+    - scalpel
+    - tuple-sop
+
+executables:
+  basket-min-server-exe:
+    main:                Main.hs
+    source-dirs:         app
+    ghc-options:
+      - -threaded
+      - -rtsopts
+      - -with-rtsopts=-N
+    dependencies:
+      # This is the section to update.
+
+      # It depends on our own library
+      - basket-min-server
+
+      # It directly uses these packages in Main.hs
+      - async
+      - lifted-async
+      - mtl
+      - servant
+      - servant-server
+      - warp
+      - time
+      - wai
+      - wai-cors
+      - stm
+      - text
+      - yaml
+      - tuple-sop
+      - exceptions
+      - http-client
+      - http-client-tls
+      - unordered-containers
+      - containers
+      - http-types
+      - aeson-pretty
+      - bytestring
+      - password
+
+      # --- ADD THESE LINES ---
+      - katip             # For initLogEnv, closeScribes
+      - hasql
+      - hasql-pool        # For acquire, release
+
+
+tests:
+  basket-min-server-test:
+    main:                Spec.hs
+    source-dirs:         test
+    dependencies:
+      - basket-min-server # Replace with your actual project name
+      - base >= 4.7 && < 5
+    ghc-options:
+      - -threaded
+      - -rtsopts
+      - -with-rtsopts=-N

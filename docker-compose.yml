@@ -1,0 +1,133 @@
+version: '3.8'
+
+services:
+  # 1. The PostgreSQL Database
+  db:
+    image: postgres:15
+    container_name: basket-mini-db
+    restart: unless-stopped
+    networks:
+      - basket-mini-net
+    environment:
+      # Credentials read from the .env file
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # This test runs inside the db container to check if Postgres is ready.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports: # Optional: expose the port for local tools like sqitch
+      - 5432:5432
+
+  # 2. Sqitch Migrator
+  migrator:
+    image: sqitch/sqitch:latest
+    networks:
+      - basket-mini-net
+    env_file: .env
+    working_dir: /src
+    volumes:
+      - ./:/src
+    # Use array syntax here 👇
+    command: 
+      - "deploy"
+      - "db:pg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 3. The Python Playwright Sidecar Service 👇
+  fetch-proxy:
+    build:
+      context: ./fetch-proxy
+      dockerfile: Dockerfile
+    container_name: basket-mini-fetch-proxy
+    restart: unless-stopped
+    networks:
+      - basket-mini-net
+    ports:
+      - "8081:8081"
+    env_file: .env
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8081/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 20s  # Gives Playwright 15 seconds to launch Chrome
+
+  # The API Service
+  # ============================================================================
+  # The Haskell Backend Server & Crawler Pipeline
+  # ============================================================================
+  basket-mini-server:
+    # 1. Build locally from Dockerfile in the server directory
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # image: europe-west3-docker.pkg.dev/basket-mini-server/basket-mini-server/basket-mini-server:latest
+    pull_policy: always
+    container_name: basket-mini-server
+    # restart: unless-stopped
+    networks:
+      - basket-mini-net
+    ports:
+      - "${API_EXTERNAL_PORT:-8082}:${API_INTERNAL_PORT:-8082}"
+    environment:
+      # Database connection on the internal Docker network
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
+      API_PORT: ${API_INTERNAL_PORT:-8082}
+      
+      # Python Sidecar URL (reachable via container name on basket-mini-net!)
+      SIDECAR_URL: "http://basket-mini-fetch-proxy:8081"
+
+      
+      # SSL certificate overrides
+      SSL_CERT_FILE: /etc/ssl/certs/mounted-bundle.crt
+      SYSTEM_CERTIFICATE_PATH: /etc/ssl/certs/mounted-bundle.crt
+      NIX_SSL_CERT_FILE: /etc/ssl/certs/mounted-bundle.crt
+
+      # Haskell GHC Runtime Memory Manager:
+      # -N2: Use 2 CPU cores
+      # -I2: Run major garbage collection after 2s of idle time
+      # -Fd2: Return unused memory to OS promptly
+      # -A64m: Expands Gen 0 allocation area to 64MB so image/HTML buffers 
+      #        are garbage-collected in milliseconds without touching Gen 1!
+      # -qg: Disables parallel GC to save CPU thrashing
+      # -M1400m: Upper ceiling
+      GHCRTS: "-N2 -A64m -qg -I2 -Fd2 -F1.3 -M1400m"
+    env_file: .env
+    volumes:
+      # 1. Mount .env configuration
+      - ./.env:/app/.env:ro
+      
+    depends_on:
+      db:
+        # Wait until PostgreSQL passes healthcheck before booting Haskell
+        condition: service_healthy
+      fetch-proxy:
+        # 👇 CHANGE FROM 'service_started' TO 'service_healthy' 👇
+        condition: service_healthy
+
+
+    # Logging: For local testing, use default json-file. 
+    # Uncomment gcplogs when deploying directly to your Google Cloud VM!
+    # logging:
+    #   driver: gcplogs
+    #   options:
+    #     gcp-project: "basket-mini-server"
+    #     mode: non-blocking
+    #     max-buffer-size: "2m"
+    #     labels: "service=server,env=production"
+
+networks:
+  basket-mini-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    name: basket-mini-postgres-data

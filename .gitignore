@@ -1,0 +1,6 @@
+.stack-work
+.env
+local_start.sh
+public
+secrets
+sidecar/profile

@@ -1,0 +1,130 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.38.0.
+--
+-- see: https://github.com/sol/hpack
+
+name:           basket-min-server
+version:        0.1.0.0
+license:        MIT
+license-file:   LICENSE
+build-type:     Simple
+
+library
+  exposed-modules:
+      Config
+      Web.API
+      Web.Handlers
+      App
+      Concurrency
+      Http
+      DB
+      TH.Record
+  other-modules:
+      Paths_basket_min_server
+  hs-source-dirs:
+      src
+  build-depends:
+      aeson
+    , aeson-pretty
+    , async
+    , async-extra
+    , base >=4.18 && <5
+    , base16-bytestring
+    , bytestring
+    , containers
+    , directory
+    , exceptions
+    , filepath
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , hasql-transaction
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-types
+    , katip
+    , lens
+    , lifted-async
+    , lifted-base
+    , memory
+    , monad-control
+    , monad-time
+    , mtl
+    , network
+    , postgresql-simple
+    , profunctors
+    , random
+    , scalpel
+    , scientific
+    , servant
+    , servant-server
+    , stm
+    , template-haskell
+    , text
+    , time
+    , tls
+    , transformers
+    , transformers-base
+    , tuple-sop
+    , unix
+    , unliftio
+    , unordered-containers
+    , uuid
+    , vector
+    , wai
+    , warp
+    , wreq
+    , yaml
+  default-language: Haskell2010
+
+executable basket-min-server-exe
+  main-is: Main.hs
+  other-modules:
+      Paths_basket_min_server
+  hs-source-dirs:
+      app
+  ghc-options: -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson-pretty
+    , async
+    , base >=4.18 && <5
+    , basket-min-server
+    , bytestring
+    , containers
+    , exceptions
+    , hasql
+    , hasql-pool
+    , http-client
+    , http-client-tls
+    , http-types
+    , katip
+    , lifted-async
+    , mtl
+    , password
+    , servant
+    , servant-server
+    , stm
+    , text
+    , time
+    , tuple-sop
+    , unordered-containers
+    , wai
+    , wai-cors
+    , warp
+    , yaml
+  default-language: Haskell2010
+
+test-suite basket-min-server-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Paths_basket_min_server
+  hs-source-dirs:
+      test
+  ghc-options: -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      base >=4.7 && <5
+    , basket-min-server
+  default-language: Haskell2010
